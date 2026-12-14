@@ -1,0 +1,83 @@
+
+========================================================================
+Step 0 - Contract sanity check
+========================================================================
+    AgentLeash contract: CDSCDJYZQ3RKKLZS274VCGHK4ATFQ2MQYTVOQCC7PFHIZ2LTZUEAHUS2
+    version() = 2
+
+========================================================================
+Step 1 - Resolve token (native XLM Stellar Asset Contract)
+========================================================================
+    Testnet native XLM SAC: CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC (symbol = 'native')
+    init probe: AlreadyInitialized (#14) as expected; contract is initialized
+
+========================================================================
+Step 2 - Actors
+========================================================================
+    Owner     : GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2
+    Agent     : GDOMS62IF6W4DU2PFP7NTCMCFMZ4EWEI4UKIFDQ7AAGANF2CBL6FB6RT   (fresh, secret kept in memory only)
+    Recipient : GAPPEWYJAPDFOMZJJKKJG7P2OG4HJD236KH7J6BKGZRACQXWC675JSJI   (fresh)
+    Creating agent + recipient accounts with 5 XLM each ...
+    Confirmed on testnet (Create testnet demo accounts, ledger 6202195)
+    https://stellar.expert/explorer/testnet/tx/3bb3d3e51aa7494f64a72e8b507bdb4046c294bfadbebcaa32949ed52c125c56
+
+========================================================================
+Step 3 - Owner deposits 1000 stroops into the vault
+========================================================================
+    Confirmed on testnet (deposit, ledger 6202196)
+    https://stellar.expert/explorer/testnet/tx/a278b24a1de3e13d99a3f753bb427f71f3a7a100b2514a722c5fc89ee9044bea
+    deposit() returned new vault balance: 1750
+
+========================================================================
+Step 4 - Owner sets agent policy
+========================================================================
+    policy expires at Unix timestamp 1799626631
+    Confirmed on testnet (set_policy, ledger 6202197)
+    https://stellar.expert/explorer/testnet/tx/393cf2f0d4e633f00a40ced1bfb10c8b11de9f61f7a5feca55c7bb0140ab1663
+    get_policy() = {'active': True, 'allowlist_enabled': False, 'expires_at': 1799626631, 'per_tx_limit': 100, 'period_limit': 250, 'period_secs': 86400, 'token': <Address [type=CONTRACT, address=CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC]>}
+    Demo vendor fixture (in-process only; API credits are simulated)
+
+========================================================================
+Step 5 - Agent buys 10 demo API credits for 50 stroops
+========================================================================
+    Testnet ledger read via RPC simulation (before autonomous purchase, in stroops): vault=1750, vendor=50000000, autonomous spent=0
+    Confirmed on testnet (pay, ledger 6202199)
+    https://stellar.expert/explorer/testnet/tx/a85e2ecc310e866fe263033012dad816a2c6977dc514a147099ff25086e9b62e
+    Testnet ledger read via RPC simulation (after autonomous purchase, in stroops): vault=1700, vendor=50000050, autonomous spent=50
+    Demo vendor fixture verified the testnet XLM transfer and issued 10 simulated API credits (total: 10)
+
+========================================================================
+Step 6 - Agent tries 200 stroops against the 100-stroop cap
+========================================================================
+    Testnet ledger read via RPC simulation (before over-limit attempt, in stroops): vault=1700, vendor=50000050, autonomous spent=50
+    Testnet RPC simulation denied pay with ExceedsPerTx (#7); no transaction submitted
+    Testnet ledger read via RPC simulation (after over-limit attempt, in stroops): vault=1700, vendor=50000050, autonomous spent=50
+    Verified: vault and vendor balances unchanged
+
+========================================================================
+Step 7 - Agent requests owner approval for 40 demo API credits
+========================================================================
+    Confirmed on testnet (request_approval, ledger 6202201)
+    https://stellar.expert/explorer/testnet/tx/104ecd40d95bf4cf2d2bfe60e66458ed31522e3a6330216bfeee7c47fe5b9d6d
+    Request #2; demo credits issued so far: 10
+    Testnet ledger read via RPC simulation (before owner approval, in stroops): vault=1700, vendor=50000050, autonomous spent=50
+
+========================================================================
+Step 8 - Owner approves request #2 for 200 stroops
+========================================================================
+    Confirmed on testnet (approve_request, ledger 6202202)
+    https://stellar.expert/explorer/testnet/tx/56683d61597d295f5a4964925c765b2366608df8804abc003f40158f160e858b
+    Testnet ledger read via RPC simulation (after owner approval, in stroops): vault=1500, vendor=50000250, autonomous spent=50
+    Verified: the vault paid the vendor and autonomous spent stayed flat
+    Demo vendor fixture verified the testnet XLM transfer and issued 40 simulated API credits (total: 50)
+
+========================================================================
+Step 9 - Owner revokes the agent; retry the 50-stroop purchase
+========================================================================
+    Confirmed on testnet (revoke, ledger 6202203)
+    https://stellar.expert/explorer/testnet/tx/256a587b6237f7e5aa8c294f345fe355d36ede69eba5ab41856a9d77b1c8132d
+    Testnet ledger read via RPC simulation (before revoked agent's attempt, in stroops): vault=1500, vendor=50000250, autonomous spent=50
+    Testnet RPC simulation denied pay with PolicyRevoked (#3); no transaction submitted
+    Testnet ledger read via RPC simulation (after revoked agent's attempt, in stroops): vault=1500, vendor=50000250, autonomous spent=50
+
+Demo complete. Demo vendor fixture issued 50 simulated API credits.

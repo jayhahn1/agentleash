@@ -1,0 +1,66 @@
+
+========================================================================
+Step 0 - Contract sanity check
+========================================================================
+    AgentLeash contract: CDSCDJYZQ3RKKLZS274VCGHK4ATFQ2MQYTVOQCC7PFHIZ2LTZUEAHUS2
+    version() = 2
+
+========================================================================
+Step 1 - Resolve token (native XLM Stellar Asset Contract)
+========================================================================
+    derived native XLM SAC id: CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+    SAC is live on testnet (symbol = 'native')
+
+========================================================================
+Step 2 - Actors
+========================================================================
+    Owner     : GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2
+    Agent     : GB6ACGA3EPNZJYQHNIILPW5ROKAR2VJMZQ24YFXUIT53CSHUB6K2NT6Z   (fresh, secret kept in memory only)
+    Recipient : GBDN2YAPVD2TJUOUA7FZAME5LFAE7TPK3ZPQ6LY5ZGNBLJRDIN2J6ZXZ   (fresh)
+    Creating agent + recipient accounts with 5 XLM each ...
+    tx confirmed: cb181567c3e8ec6e6da83aa3c3658e520b50cffa1a8db450c4183a87f5240aae
+    recipient starting token balance: 50000000 stroops
+
+========================================================================
+Step 3 - Owner deposits 1000 stroops into the vault
+========================================================================
+    deposit() returned new vault balance: 1000
+
+========================================================================
+Step 4 - Owner sets agent policy
+========================================================================
+    ledger time = 1797020861, expires_at = 1799612861
+    get_policy() = {'active': True, 'allowlist_enabled': False, 'expires_at': 1799612861, 'per_tx_limit': 100, 'period_limit': 250, 'period_secs': 86400, 'token': <Address [type=CONTRACT, address=CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC]>}
+
+========================================================================
+Step 5 - Agent pays 50 to recipient (within limits)
+========================================================================
+    pay() succeeded
+    [after pay 50] vault balance = 950, spent window = {'spent': 50, 'window_start': 1797020871}, recipient received = 50
+
+========================================================================
+Step 6a - Agent tries to pay 200 (over per-tx limit 100)
+========================================================================
+    rejected as expected: Error(Contract, #7) -> ExceedsPerTx
+
+========================================================================
+Step 6b - Agent requests owner approval for 200
+========================================================================
+    request_approval() returned request id = 1
+    get_request(1) = {'agent': <Address [type=ACCOUNT, address=GB6ACGA3EPNZJYQHNIILPW5ROKAR2VJMZQ24YFXUIT53CSHUB6K2NT6Z]>, 'amount': 200, 'created_at': 1797020876, 'memo': 'demo: needs approval', 'owner': <Address [type=ACCOUNT, address=GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2]>, 'recipient': <Address [type=ACCOUNT, address=GBDN2YAPVD2TJUOUA7FZAME5LFAE7TPK3ZPQ6LY5ZGNBLJRDIN2J6ZXZ]>, 'status': ['Pending'], 'token': <Address [type=CONTRACT, address=CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC]>}
+
+========================================================================
+Step 6c - Owner approves request 1
+========================================================================
+    approve_request() succeeded
+    get_request(1) = {'agent': <Address [type=ACCOUNT, address=GB6ACGA3EPNZJYQHNIILPW5ROKAR2VJMZQ24YFXUIT53CSHUB6K2NT6Z]>, 'amount': 200, 'created_at': 1797020876, 'memo': 'demo: needs approval', 'owner': <Address [type=ACCOUNT, address=GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2]>, 'recipient': <Address [type=ACCOUNT, address=GBDN2YAPVD2TJUOUA7FZAME5LFAE7TPK3ZPQ6LY5ZGNBLJRDIN2J6ZXZ]>, 'status': ['Approved'], 'token': <Address [type=CONTRACT, address=CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC]>}
+    approved payment of 200 EXECUTED (vault 950 -> 750)
+    [after approved 200] vault balance = 750, spent window = {'spent': 50, 'window_start': 1797020871}, recipient received = 250
+
+========================================================================
+Step 7 - Final limits
+========================================================================
+    remaining() = 100
+    get_spent() = {'spent': 50, 'window_start': 1797020871}
+
+Demo complete. All amounts are testnet stroops only.

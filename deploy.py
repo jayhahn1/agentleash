@@ -1,12 +1,19 @@
 """Deploy AgentLeash contract to Stellar testnet via stellar-sdk.
 
 Reads the burner secret key from ~/workspace/crypto/stellar-burner/wallet.txt
-(never printed). Uploads the wasm, creates the contract, and writes the
-contract ID to ~/workspace/crypto/agentleash/contract_id.txt.
+(never printed). Uploads the wasm, creates the contract instance, calls
+init(admin=deployer), and only then writes the contract ID to
+~/workspace/crypto/agentleash/contract_id.txt.
+
+init is part of deployment: a created-but-uninitialized instance rejects
+every state-changing call with NotInitialized (#1), so saving its ID as the
+active deployment would strand a later demo run. If init fails, the new
+contract ID is printed for manual recovery but contract_id.txt is left
+unchanged and the script exits nonzero.
 """
 import sys
 
-from stellar_sdk import Keypair, SorobanServer
+from stellar_sdk import Keypair, SorobanServer, scval
 from stellar_sdk.contract import ContractClient
 
 RPC_URL = "https://soroban-testnet.stellar.org"
@@ -53,6 +60,28 @@ def main() -> int:
         network_passphrase=NETWORK_PASSPHRASE,
     )
     print("contract_id:", contract_id)
+
+    # Initialize immediately. Contract: init(admin: Address), admin must
+    # authorize; the deployer is the admin, matching the existing testnet
+    # deployment. Do not record the ID as active until this succeeds.
+    try:
+        client = ContractClient(contract_id, RPC_URL, NETWORK_PASSPHRASE)
+        tx = client.invoke(
+            "init",
+            parameters=[scval.to_address(kp.public_key)],
+            source=kp.public_key,
+            signer=kp,
+        )
+        tx.sign_and_submit()
+    except Exception as exc:
+        print(f"ERROR: init failed for {contract_id}: {exc}", file=sys.stderr)
+        print(
+            "The instance exists but is NOT initialized; contract_id.txt "
+            "was not updated. Retry init manually for the ID above.",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"init(admin={kp.public_key}) confirmed")
 
     with open(OUT_PATH, "w") as f:
         f.write(contract_id + "\n")

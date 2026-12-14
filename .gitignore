@@ -18,3 +18,8 @@ build-tmp/
 # Editor / OS
 .DS_Store
 *.swp
+
+# Demo evidence logs are submission artifacts
+!demo_run.log
+!demo_run_v2.log
+!coordinator_demo_run.log

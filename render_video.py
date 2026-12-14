@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1280, 720
 FPS = 30
-LOG_PATH = "/home/hatch/workspace/crypto/agentleash/demo_run.log"
-OUT_PATH = "/home/hatch/workspace/crypto/agentleash/demo_video.mp4"
+LOG_PATH = sys.argv[1] if len(sys.argv) > 1 else "/home/hatch/workspace/crypto/agentleash/demo_run.log"
+OUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "/home/hatch/workspace/crypto/agentleash/demo_video.mp4"
 
 BG = (13, 17, 23)          # dark terminal
 FG = (201, 209, 217)       # light gray text
@@ -43,9 +43,9 @@ def color_for(line: str):
         return CYAN
     if line.startswith("Step "):
         return CYAN
-    if "rejected as expected" in line or "ExceedsPerTx" in line:
+    if "rejected as expected" in line or "ExceedsPerTx" in line or "PolicyRevoked" in line or "denied pay" in line:
         return YELLOW
-    if "succeeded" in line or "Demo complete" in line or "OK" in line:
+    if "succeeded" in line or "Demo complete" in line or "OK" in line or "Verified:" in line or "issued" in line and "credits" in line or "Confirmed on testnet" in line:
         return GREEN
     if "ERROR" in line or "failed" in line.lower():
         return RED

@@ -1,0 +1,49 @@
+vault:       CDSCDJYZQ3RKKLZS274VCGHK4ATFQ2MQYTVOQCC7PFHIZ2LTZUEAHUS2
+coordinator: CA2YXO7IMJN3XXLYZWJMVUPWBEMRVVU5WXPFXZXTUWQEP5ZVHSXOIXUJ
+owner:       GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2
+task_id:     1797274465
+
+========================================================================
+Step 1 - Fund throwaway worker/vendor accounts (testnet)
+========================================================================
+    funded 4 throwaway accounts, tx ca8bed51a7188186978eb0e53ad82ba8f0c29d5845cfd0201c9b3c30381bcecd
+
+========================================================================
+Step 2 - Owner deposits 1000 stroops into the vault
+========================================================================
+    deposit confirmed, ledger 6250164
+    https://stellar.expert/explorer/testnet/tx/370b7d71590e0bfbddb64e8658e60596315ff5f451cdb6458d9c29bd68d86ac5
+    vault balance for owner: 2500
+
+========================================================================
+Step 3 - Owner sets policy: agent = coordinator contract
+========================================================================
+    set_policy confirmed, ledger 6250165
+    https://stellar.expert/explorer/testnet/tx/52f3d72fc3cfebce9e5540b82ac3d02b382968ac2eb39787c7f01ac352d18643
+
+========================================================================
+Step 4 - Owner creates one task for two competing workers
+========================================================================
+    create_task confirmed, ledger 6250166
+    https://stellar.expert/explorer/testnet/tx/d89113b7442dc7d4b50c5d244415a23e09403218007b1b59e81750e197d346eb
+
+========================================================================
+Step 5 - Worker A settles first: 150 stroops to Vendor Alpha
+========================================================================
+    settle_task confirmed, ledger 6250167
+    https://stellar.expert/explorer/testnet/tx/d0bc7cc17f46b936f32ac9d324875b1d503a16279a399ca1f7276a4c00085759
+
+========================================================================
+Step 6 - Worker B tries to settle the same task (must be rejected)
+========================================================================
+    rejected as expected: Transaction simulation failed: HostError: Error(Contract, #3)
+
+========================================================================
+Step 7 - Verify exactly one payment
+========================================================================
+    task: {'amount': 150, 'deadline': 1797278079, 'max_amount': 200, 'owner': <Address [type=ACCOUNT, address=GCFU7G2YY7JH5JU2ZOYF7A3LO4V23GU5GEO4QKIXMTS3ZQ6FOWQPH3Z2]>, 'recipient': <Address [type=ACCOUNT, address=GBC7O32MZFJYMKEVTAREZ6QPRE2PEGXVTOHYXI5GFZCYXUNHFIAFADMH]>, 'status': ['Settled'], 'token': <Address [type=CONTRACT, address=CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC]>, 'vault': <Address [type=CONTRACT, address=CDSCDJYZQ3RKKLZS274VCGHK4ATFQ2MQYTVOQCC7PFHIZ2LTZUEAHUS2]>, 'vendors': [<Address [type=ACCOUNT, address=GBC7O32MZFJYMKEVTAREZ6QPRE2PEGXVTOHYXI5GFZCYXUNHFIAFADMH]>, <Address [type=ACCOUNT, address=GCNRV6PRREAJXIVFBEZ73YBI5OPLPOTKWVNQLAVMWAJS3VNJMYNNMLZO]>], 'winner': <Address [type=ACCOUNT, address=GDKKNOZHJMEL6BHLO4L6GQSXITP5KDOFIDXY6ELBOLFC5NO5I3CA5NP5]>, 'workers': [<Address [type=ACCOUNT, address=GDKKNOZHJMEL6BHLO4L6GQSXITP5KDOFIDXY6ELBOLFC5NO5I3CA5NP5]>, <Address [type=ACCOUNT, address=GBDXYKEQZFVHWJXKTKSLDEITVZOJDJXQWAW24AB5CLYCOLSEC4F3WVDN]>]}
+    Vendor Alpha delta: 150 stroops (expect 150)
+    Vendor Beta  delta: 0 stroops (expect 0)
+
+DEMO PASSED: one task, two agents, exactly one payment.
+settlement tx: https://stellar.expert/explorer/testnet/tx/d0bc7cc17f46b936f32ac9d324875b1d503a16279a399ca1f7276a4c00085759

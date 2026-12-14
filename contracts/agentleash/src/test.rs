@@ -921,3 +921,140 @@ fn test_remaining_zero_when_revoked_or_expired() {
 
 }
 
+
+// ───────────────────── 16. Pending requests survive revocation (disclosed) ─────────────────────
+
+// Pins the documented boundary: revoke blocks NEW agent pay/request calls,
+// but already-pending requests stay owner-controlled (approve or reject),
+// and an approval settles only that exact payment without touching the
+// autonomous budget or the policy limits.
+
+#[test]
+
+fn test_pending_requests_survive_revocation_owner_controlled() {
+
+    let s = setup();
+
+    deposit(&s, &s.owner, &s.token, 1_000);
+
+    set_default_policy(&s); // per_tx 100, period 250
+
+    pay(&s, &s.recipient, 50); // autonomous spend = 50, vault = 950
+
+    let r1 = request(&s, 200);
+
+    let r2 = request(&s, 300);
+
+    s.client.revoke(&s.owner, &s.agent);
+
+    // New agent calls are blocked after revocation.
+
+    assert_eq!(try_pay(&s, &s.recipient, 50), Err(Error::PolicyRevoked));
+
+    assert_eq!(
+
+        s.client
+
+            .try_request_approval(&s.agent, &s.owner, &s.recipient, &200, &memo(&s)),
+
+        Err(Ok(Error::PolicyRevoked))
+
+    );
+
+    // The owner can still settle one pending request exactly as recorded...
+
+    s.client.approve_request(&s.owner, &r1);
+
+    assert_eq!(s.token_client.balance(&s.recipient), 250); // 50 + 200
+
+    assert_eq!(in_contract_balance(&s, &s.owner, &s.token), 750);
+
+    assert_eq!(s.client.get_request(&r1).status, RequestStatus::Approved);
+
+    // ...and reject the other, moving nothing.
+
+    s.client.reject_request(&s.owner, &r2);
+
+    assert_eq!(s.token_client.balance(&s.recipient), 250);
+
+    assert_eq!(in_contract_balance(&s, &s.owner, &s.token), 750);
+
+    assert_eq!(s.client.get_request(&r2).status, RequestStatus::Rejected);
+
+    // Approval did not consume autonomous budget or change policy limits.
+
+    assert_eq!(spent(&s), 50);
+
+    let policy = s.client.get_policy(&s.owner, &s.agent);
+
+    assert_eq!(policy.per_tx_limit, PER_TX);
+
+    assert_eq!(policy.period_limit, PERIOD_LIMIT);
+
+    assert!(!policy.active);
+
+}
+
+// ───────────────────── 17. Pending request survives policy expiry (disclosed) ─────────────────────
+
+// Same boundary at expiry: new requests fail with PolicyExpired, but a
+// request recorded while the policy was active can still be settled by the
+// owner. There is no approval deadline in this version.
+
+#[test]
+
+fn test_pending_request_survives_policy_expiry_owner_controlled() {
+
+    let s = setup();
+
+    deposit(&s, &s.owner, &s.token, 1_000);
+
+    // Period window (1 day) stays open; only the policy expiry passes.
+
+    set_policy_full(
+
+        &s, &s.owner, &s.agent, &s.token,
+
+        PER_TX, PERIOD_LIMIT, DAY,
+
+        START_TS + 100, // expires after 100 seconds
+
+        false,
+
+    );
+
+    pay(&s, &s.recipient, 50); // autonomous spend = 50, vault = 950
+
+    let req_id = request(&s, 200);
+
+    s.env.ledger().set_timestamp(START_TS + 101);
+
+    // New agent calls are blocked after expiry.
+
+    assert_eq!(try_pay(&s, &s.recipient, 50), Err(Error::PolicyExpired));
+
+    assert_eq!(
+
+        s.client
+
+            .try_request_approval(&s.agent, &s.owner, &s.recipient, &200, &memo(&s)),
+
+        Err(Ok(Error::PolicyExpired))
+
+    );
+
+    // The owner can still settle the earlier pending request exactly.
+
+    s.client.approve_request(&s.owner, &req_id);
+
+    assert_eq!(s.token_client.balance(&s.recipient), 250); // 50 + 200
+
+    assert_eq!(in_contract_balance(&s, &s.owner, &s.token), 750);
+
+    assert_eq!(s.client.get_request(&req_id).status, RequestStatus::Approved);
+
+    // Autonomous budget untouched by the approval.
+
+    assert_eq!(spent(&s), 50);
+
+}
