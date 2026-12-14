@@ -441,7 +441,7 @@ We prefer to be explicit about trade-offs.
 | Item | State |
 | --- | --- |
 | Status | `in_progress` (tracker id 5) — Tier S ready to submit |
-| Tests | **37/37 passing** workspace-wide after Claude ping-pong fixes (vault + coordinator prototype, local only) — vault `lib.rs` byte-identical, no redeploy. Coordinator DEPLOYED 2026-12-15 (`CA2YXO7IMJN3XXLYZWJMVUPWBEMRVVU5WXPFXZXTUWQEP5ZVHSXOIXUJ`), live demo passed: Worker A settled 150 stroops, Worker B rejected `TaskAlreadySettled` #3, vendor deltas +150/0 (settlement tx `d0bc7cc1...`). Submit target 2026-12-27 (deadline 2026-12-29) |
+| Tests | **37/37 passing** workspace-wide after Claude ping-pong fixes (vault + coordinator) — vault `lib.rs` byte-identical, no redeploy. Coordinator DEPLOYED 2026-12-15 (`CA2YXO7IMJN3XXLYZWJMVUPWBEMRVVU5WXPFXZXTUWQEP5ZVHSXOIXUJ`), live demo passed: Worker A settled 150 stroops, Worker B rejected `TaskAlreadySettled` #3, vendor deltas +150/0 (settlement tx `d0bc7cc1...`). Submit target 2026-12-27 (deadline 2026-12-29) |
 | Testnet contract | `CDSCDJYZQ3RKKLZS274VCGHK4ATFQ2MQYTVOQCC7PFHIZ2LTZUEAHUS2` (no redeploy) |
 | deploy.py init fix | Done: calls `init(admin=deployer)` after create, writes `contract_id.txt` only after init succeeds, exits nonzero otherwise. Not live-deployed (by design — no new contract). Demo probe fixed too: simulates `init`, expects `AlreadyInitialized` (#14); the old `get_balance` probe could not detect an uninitialized instance |
 | Live demo run | Done 2026-12-12, exit 0 (`demo_run_v2.log`): purchase 50 → denial `ExceedsPerTx` #7 → request #2 → approval 200 (spent flat 50) → revoke → retry denial `PolicyRevoked` #3. Vault 750 → 1,750 → 1,500 (net +750) |
@@ -451,7 +451,7 @@ We prefer to be explicit about trade-offs.
 | Originality pass | 2026-12-12: pitch/proof-line/novelty-vs-precedents wording in README + DoraHacks draft + demo script; no live demo rerun, no video rerender (silent log replay unchanged) |
 | Web UI | Cut — demo script + video carry the story |
 
-**Done:** contract, tests 37/37 (workspace), coordinator prototype (local only), English README (corrected + v2 receipts), live demo run with tx receipts, demo video v2, deploy.py init fix, DoraHacks draft.
+**Done:** contract, tests 37/37 (workspace), coordinator deployed + live demo, English README (corrected + v2 receipts), live demo run with tx receipts, demo video v2, deploy.py init fix, DoraHacks draft.
 **Blocked:** none.
 **Open items:** Jay submits on DoraHacks with his own login (target 2026-12-27, deadline 2026-12-29); video upload to DoraHacks/YouTube as the form requires.
 **Next (Jay):** submit the BUIDL draft on DoraHacks by 2026-12-27 (deadline 2026-12-29).
